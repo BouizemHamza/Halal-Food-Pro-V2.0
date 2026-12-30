@@ -1,11 +1,21 @@
-name: Build Android APK & iOS
+name: Build Android APK
 
 on:
   workflow_dispatch:
+    inputs:
+      build_ios:
+        description: "Also build unsigned iOS app (macOS runner)"
+        required: false
+        type: boolean
+        default: false
   push:
     branches:
       - main
       - master
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-android:
@@ -45,6 +55,7 @@ jobs:
 
   build-ios:
     name: Build iOS (No Codesign)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_ios == true }}
     runs-on: macos-latest
     steps:
       - name: Checkout repository
