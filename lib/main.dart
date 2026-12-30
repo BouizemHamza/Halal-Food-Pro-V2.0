@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:halal_food/app_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:halal_food/l10n/app_languages.dart';
 import 'package:halal_food/l10n/app_localizations.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:flutter/services.dart';
@@ -11,9 +12,8 @@ import 'package:openfoodfacts/openfoodfacts.dart';
 import 'dart:io';
 
 void main() async {
-  await GetStorage.init();
   WidgetsFlutterBinding.ensureInitialized();
-  await copyDatabaseToAppDataDirectory();
+  await GetStorage.init();
 
   //HttpOverrides.global = MyHttpOverrides();
   OpenFoodAPIConfiguration.userAgent = UserAgent(name: 'Halal Food Pro');
@@ -42,13 +42,7 @@ class HalalFood extends ConsumerWidget {
       theme: AppTheme.light(),
       routerConfig: _appRouter.config(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: const [
-        Locale('en'),
-        Locale('de'),
-        Locale('fr'),
-        Locale('es'),
-        Locale('ar'),
-      ],
+      supportedLocales: AppLanguages.supportedLocales,
       locale: locale,
       debugShowCheckedModeBanner: false,
     );

@@ -111,17 +111,6 @@ class LoadingPage extends StatelessWidget {
                               color: AppColors.muted,
                             ),
                           ),
-                          const SizedBox(height: 36),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              _dot(AppColors.sage),
-                              const SizedBox(width: 8),
-                              _dot(AppColors.primary),
-                              const SizedBox(width: 8),
-                              _dot(AppColors.sage),
-                            ],
-                          ),
                         ],
                       ),
                     ),
@@ -131,17 +120,6 @@ class LoadingPage extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _dot(Color color) {
-    return Container(
-      width: 10,
-      height: 10,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
       ),
     );
   }

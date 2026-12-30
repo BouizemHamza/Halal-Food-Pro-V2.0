@@ -173,7 +173,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                         itemBuilder: (context, index) {
                           final item = data[index];
                           final description =
-                              (item.description[langCode] ?? '').toString();
+                              (item.description[langCode] ??
+                                      item.description['en'] ??
+                                      '')
+                                  .toString();
 
                           return AppCard(
                             margin: const EdgeInsets.only(bottom: 10),

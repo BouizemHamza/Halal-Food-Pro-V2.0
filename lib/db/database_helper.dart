@@ -1,3 +1,4 @@
+import 'package:halal_food/l10n/app_languages.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
@@ -23,21 +24,25 @@ class DBHelper {
     return database;
   }
 
+  Map<String, dynamic> _extractLocalizedMap(
+    Map<String, dynamic> row,
+    String prefix,
+  ) {
+    final fallback = row['${prefix}_en'];
+    return {
+      for (final code in AppLanguages.codes)
+        code: row['${prefix}_$code'] ?? fallback,
+    };
+  }
 
   Future<List<AdditiveData>> getAdditives() async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query(additivesTable);
 
-    List<AdditiveData> additives =  List.generate(maps.length, (i) {
+    List<AdditiveData> additives = List.generate(maps.length, (i) {
       return AdditiveData(
         eNumber: maps[i]['e_number'],
-        description: {
-          'en': maps[i]['description_en'],
-          'de': maps[i]['description_de'],
-          'fr': maps[i]['description_fr'],
-          'es': maps[i]['description_es'],
-          'ar': maps[i]['description_ar'],
-        },
+        description: _extractLocalizedMap(maps[i], 'description'),
         status: maps[i]['status'],
       );
     });
@@ -50,7 +55,7 @@ class DBHelper {
       bNumber = bNumber == 14 ? 1399 : bNumber;
 
       int numComparison = aNumber!.compareTo(bNumber!);
-      
+
       if (numComparison != 0) {
         return numComparison;
       }
@@ -63,18 +68,16 @@ class DBHelper {
 
   Future<AdditiveData?> getAdditiveByENumber(String eNumber) async {
     final db = await database;
-    List<Map<String, dynamic>> maps = await db.query(additivesTable, where: 'e_number = ?', whereArgs: [eNumber]);
+    List<Map<String, dynamic>> maps = await db.query(
+      additivesTable,
+      where: 'e_number = ?',
+      whereArgs: [eNumber],
+    );
 
     if (maps.isNotEmpty) {
       return AdditiveData(
         eNumber: maps[0]['e_number'],
-        description: {
-          'en': maps[0]['description_en'],
-          'de': maps[0]['description_de'],
-          'fr': maps[0]['description_fr'],
-          'es': maps[0]['description_es'],
-          'ar': maps[0]['description_ar'],
-        },
+        description: _extractLocalizedMap(maps[0], 'description'),
         status: maps[0]['status'],
       );
     } else {
@@ -84,25 +87,17 @@ class DBHelper {
 
   Future<IngredientData?> getIngredientByTag(String tag) async {
     final db = await database;
-    List<Map<String, dynamic>> maps = await db.query(ingredientsTable, where: 'tag = ?', whereArgs: [tag]);
+    List<Map<String, dynamic>> maps = await db.query(
+      ingredientsTable,
+      where: 'tag = ?',
+      whereArgs: [tag],
+    );
 
     if (maps.isNotEmpty) {
       return IngredientData(
         tag: maps[0]['tag'],
-        name: {
-          'en': maps[0]['name_en'],
-          'de': maps[0]['name_de'],
-          'fr': maps[0]['name_fr'],
-          'es': maps[0]['name_es'],
-          'ar': maps[0]['name_ar'],
-        },
-        description: {
-          'en': maps[0]['description_en'],
-          'de': maps[0]['description_de'],
-          'fr': maps[0]['description_fr'],
-          'es': maps[0]['description_es'],
-          'ar': maps[0]['description_ar'],
-        },
+        name: _extractLocalizedMap(maps[0], 'name'),
+        description: _extractLocalizedMap(maps[0], 'description'),
         status: maps[0]['status'],
       );
     } else {
@@ -123,7 +118,11 @@ class AdditiveData {
   final Map<String, dynamic> description;
   final int status;
 
-  AdditiveData({required this.eNumber, required this.description, required this.status});
+  AdditiveData({
+    required this.eNumber,
+    required this.description,
+    required this.status,
+  });
 }
 
 class IngredientData {
@@ -132,5 +131,10 @@ class IngredientData {
   final Map<String, dynamic> description;
   final int status;
 
-  IngredientData({ required this.tag, required this.name, required this.description, required this.status });
+  IngredientData({
+    required this.tag,
+    required this.name,
+    required this.description,
+    required this.status,
+  });
 }

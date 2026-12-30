@@ -1,3 +1,4 @@
+import 'package:halal_food/l10n/app_languages.dart';
 import 'package:openfoodfacts/openfoodfacts.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'dart:io';
@@ -9,13 +10,7 @@ part 'upload_ingredients_provider.g.dart';
 Future<String?> uploadIngredients(UploadIngredientsRef ref, String barcode, String lang, File image, dynamic productName) async {
   User halalFoodAuth = const User(userId: "halal-food", password: "2YVZ!rNkrX6TJwS");
 
-  final Map<String, OpenFoodFactsLanguage> languages = {
-    'English': OpenFoodFactsLanguage.ENGLISH,
-    'Deutsch': OpenFoodFactsLanguage.GERMAN,
-    'Français': OpenFoodFactsLanguage.FRENCH,
-    'Español': OpenFoodFactsLanguage.SPANISH,
-    'العربية': OpenFoodFactsLanguage.ARABIC,
-  };
+  final Map<String, OpenFoodFactsLanguage> languages = AppLanguages.offByName;
 
   if (productName != null) {
     Status result = await OpenFoodAPIClient.saveProduct(

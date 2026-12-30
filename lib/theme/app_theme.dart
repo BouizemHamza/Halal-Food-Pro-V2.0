@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:halal_food/l10n/app_languages.dart';
 import 'package:halal_food/l10n/app_localizations.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -358,16 +359,133 @@ class AppBackButton extends StatelessWidget {
   }
 }
 
-/// Rounded square language picker button matching the design pack.
+/// Rounded square language picker button opening a clean scrollable menu
+/// with 2-letter country codes and an active-row highlight.
 class AppLanguageButton extends StatelessWidget {
   const AppLanguageButton({
     super.key,
-    required this.languages,
     required this.onSelected,
   });
 
-  final List<Map<String, dynamic>> languages;
   final ValueChanged<String> onSelected;
+
+  Future<void> _openLanguageMenu(BuildContext context) async {
+    final RenderBox button = context.findRenderObject()! as RenderBox;
+    final RenderBox overlay =
+        Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+    final Offset topLeft =
+        button.localToGlobal(Offset.zero, ancestor: overlay);
+    final Offset bottomRight = button.localToGlobal(
+      button.size.bottomRight(Offset.zero),
+      ancestor: overlay,
+    );
+    final String currentCode = Localizations.localeOf(context).languageCode;
+
+    final String? chosen = await showDialog<String>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.14),
+      builder: (dialogContext) {
+        final Size screen = MediaQuery.sizeOf(dialogContext);
+        const double menuWidth = 236;
+        final double maxMenuHeight = (screen.height * 0.56).clamp(240.0, 420.0);
+        final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+        final double top =
+            (bottomRight.dy + 8).clamp(16.0, screen.height - maxMenuHeight - 16);
+        final double left = isRtl
+            ? topLeft.dx.clamp(16.0, screen.width - menuWidth - 16)
+            : (bottomRight.dx - menuWidth)
+                .clamp(16.0, screen.width - menuWidth - 16);
+
+        return Stack(
+          children: [
+            Positioned(
+              left: left,
+              top: top,
+              width: menuWidth,
+              child: Material(
+                color: AppColors.surface,
+                elevation: 10,
+                shadowColor: AppColors.ink.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(14),
+                clipBehavior: Clip.antiAlias,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: maxMenuHeight),
+                  child: Scrollbar(
+                    thumbVisibility: true,
+                    thickness: 5,
+                    radius: const Radius.circular(999),
+                    child: ListView.builder(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      shrinkWrap: true,
+                      itemCount: AppLanguages.all.length,
+                      itemBuilder: (ctx, index) {
+                        final lang = AppLanguages.all[index];
+                        final bool isSelected = lang.code == currentCode;
+                        return InkWell(
+                          onTap: () => Navigator.of(dialogContext).pop(lang.code),
+                          child: Container(
+                            color: isSelected
+                                ? AppColors.primarySoft.withValues(alpha: 0.55)
+                                : Colors.transparent,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 13,
+                            ),
+                            child: Directionality(
+                              textDirection: TextDirection.ltr,
+                              child: Row(
+                                children: [
+                                  SizedBox(
+                                    width: 34,
+                                    child: Text(
+                                      lang.countryCode,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.3,
+                                        color: isSelected
+                                            ? AppColors.primary
+                                            : AppColors.muted,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      lang.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: isSelected
+                                            ? FontWeight.w600
+                                            : FontWeight.w500,
+                                        color: isSelected
+                                            ? AppColors.primary
+                                            : AppColors.ink,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (chosen != null) {
+      onSelected(chosen);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -379,39 +497,15 @@ class AppLanguageButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border, width: 1.2),
       ),
-      child: PopupMenuButton<String>(
+      child: IconButton(
         padding: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         icon: const Icon(
           Symbols.language,
           color: AppColors.primary,
           size: 22,
           weight: 600,
         ),
-        onSelected: onSelected,
-        itemBuilder: (BuildContext context) {
-          return languages.map((language) {
-            return PopupMenuItem<String>(
-              value: language['code'] as String,
-              child: Row(
-                children: [
-                  Text(
-                    language['flag'] as String,
-                    style: const TextStyle(fontSize: 18),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    language['name'] as String,
-                    style: const TextStyle(
-                      color: AppColors.ink,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }).toList();
-        },
+        onPressed: () => _openLanguageMenu(context),
       ),
     );
   }

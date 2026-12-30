@@ -1,18 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:halal_food/l10n/app_languages.dart';
 import 'package:halal_food/providers/selected_ingredients_lang_provider.dart';
 import 'package:halal_food/theme/app_theme.dart';
 
 class SelectBoxWidget extends ConsumerWidget {
-  SelectBoxWidget({super.key});
-
-  final List<String> languages = [
-    'English',
-    'Deutsch',
-    'Français',
-    'Español',
-    'العربية',
-  ];
+  const SelectBoxWidget({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,7 +30,7 @@ class SelectBoxWidget extends ConsumerWidget {
             fontWeight: FontWeight.bold,
             color: AppColors.ink,
           ),
-          items: languages.map((String value) {
+          items: AppLanguages.names.map((String value) {
             return DropdownMenuItem<String>(
               value: value,
               child: Text(value),

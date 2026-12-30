@@ -1,3 +1,4 @@
+import 'package:halal_food/l10n/app_languages.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:openfoodfacts/openfoodfacts.dart';
 
@@ -12,13 +13,7 @@ class SaveIngredients extends _$SaveIngredients {
   Future<void> save(String barcode, String lang, String ingredients) async {
     state = const AsyncValue.loading();
     User halalFoodAuth = const User(userId: "halal-food", password: "2YVZ!rNkrX6TJwS");
-    final Map<String, OpenFoodFactsLanguage> languages = {
-      'English': OpenFoodFactsLanguage.ENGLISH,
-      'Deutsch': OpenFoodFactsLanguage.GERMAN,
-      'Français': OpenFoodFactsLanguage.FRENCH,
-      'Español': OpenFoodFactsLanguage.SPANISH,
-      'العربية': OpenFoodFactsLanguage.ARABIC,
-    };
+    final Map<String, OpenFoodFactsLanguage> languages = AppLanguages.offByName;
 
     try {
       await OpenFoodAPIClient.saveProduct(

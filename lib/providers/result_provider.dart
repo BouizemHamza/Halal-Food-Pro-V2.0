@@ -1,28 +1,31 @@
 import 'package:halal_food/db/database_helper.dart';
+import 'package:halal_food/l10n/app_languages.dart';
+import 'package:halal_food/l10n/localized_pages_data.dart';
 import 'package:openfoodfacts/openfoodfacts.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'result_provider.g.dart';
 
-
 @riverpod
-Future<Map<String, dynamic>> product(ProductRef ref, String barcode, String langCode) async {
+Future<Map<String, dynamic>> product(
+  ProductRef ref,
+  String barcode,
+  String langCode,
+) async {
   if (barcode.length < 8) {
     throw Exception('Barcode is wrong!');
   }
 
-  final Map<String, OpenFoodFactsLanguage> language = {
-    'en': OpenFoodFactsLanguage.ENGLISH,
-    'de': OpenFoodFactsLanguage.GERMAN,
-    'fr': OpenFoodFactsLanguage.FRENCH,
-    'es': OpenFoodFactsLanguage.SPANISH,
-    'ar': OpenFoodFactsLanguage.ARABIC,
-  };
+  final Map<String, OpenFoodFactsLanguage> language = AppLanguages.offByCode;
+  final OpenFoodFactsLanguage? selectedOffLang = language[langCode];
 
   ProductQueryConfiguration config = ProductQueryConfiguration(
     barcode,
     version: ProductQueryVersion.v3,
-    languages: language.values.toList(),
+    languages: [
+      if (selectedOffLang != null) selectedOffLang,
+      OpenFoodFactsLanguage.ENGLISH,
+    ],
     fields: [
       ProductField.NAME,
       ProductField.NAME_IN_LANGUAGES,
@@ -37,49 +40,52 @@ Future<Map<String, dynamic>> product(ProductRef ref, String barcode, String lang
 
   ProductResultV3 result = await OpenFoodAPIClient.getProductV3(
     config,
-    //uriHelper: const UriProductHelper(domain: "openfoodfacts.net", isTestMode: true)
   );
 
-  if (result.status == ProductResultV3.statusFailure) {
+  if (result.status == ProductResultV3.statusFailure || result.product == null) {
     throw 1;
   }
 
-  String? productName = result.product!.productNameInLanguages![language[langCode]];
-  productName = productName == null || productName.isEmpty ? result.product!.productName : productName;
+  final product = result.product!;
+  String? productName = selectedOffLang != null
+      ? (product.productNameInLanguages?[selectedOffLang])
+      : null;
+  productName = productName == null || productName.isEmpty
+      ? product.productName
+      : productName;
 
-  if (result.product!.ingredientsTextInLanguages == null && result.product!.ingredientsText == null) {
+  if (product.ingredientsTextInLanguages == null &&
+      product.ingredientsText == null) {
     throw 2;
   }
 
-  String? ingredientsText = result.product!.ingredientsTextInLanguages![language[langCode]];
-  ingredientsText = ingredientsText == null || ingredientsText.isEmpty ? result.product!.ingredientsText : ingredientsText;
+  String? ingredientsText = selectedOffLang != null
+      ? (product.ingredientsTextInLanguages?[selectedOffLang])
+      : null;
+  ingredientsText = ingredientsText == null || ingredientsText.isEmpty
+      ? product.ingredientsText
+      : ingredientsText;
   List<Map<String, dynamic>> additives = [];
   List<Map<String, dynamic>> ingredients = [];
-  List additivesStatus = [];
-  List ingredientsStatus = [];
+  List<int> additivesStatus = [];
+  List<int> ingredientsStatus = [];
   bool halalLabel = false;
   bool veganLabel = false;
 
-  if (result.product!.labelsTags != null) {
-    halalLabel = result.product!.labelsTags!.contains('en:halal');
-    veganLabel = result.product!.labelsTags!.contains('en:vegetarian');
+  if (product.labelsTags != null) {
+    halalLabel = product.labelsTags!.contains('en:halal');
+    veganLabel = product.labelsTags!.contains('en:vegetarian');
   }
 
   int productStatus = 0;
-  
-  for (String eNumber in result.product!.additives!.names) {
+
+  for (String eNumber in product.additives?.names ?? const <String>[]) {
     AdditiveData? additive = await DBHelper().getAdditiveByENumber(eNumber);
 
     if (additive != null) {
       additives.add({
         'e_number': additive.eNumber,
-        'description': {
-          'en': additive.description['en'],
-          'de': additive.description['de'],
-          'fr': additive.description['fr'],
-          'es': additive.description['es'],
-          'ar': additive.description['ar'],
-        },
+        'description': Map<String, dynamic>.from(additive.description),
         'status': additive.status,
       });
 
@@ -87,38 +93,21 @@ Future<Map<String, dynamic>> product(ProductRef ref, String barcode, String lang
     } else {
       additives.add({
         'e_number': eNumber,
-        'description': {
-          'en': 'Status unknown',
-          'de': 'Status unbekannt',
-          'fr': 'Statut inconnu',
-          'es': 'Estado desconocido',
-          'ar': 'الحالة غير معروفة',
-        },
+        'description': Map<String, dynamic>.from(kUnknownStatusByLang),
         'status': 0,
       });
     }
   }
 
-  for (var tag in result.product!.ingredientsTags!) {
+  for (var tag in product.ingredientsTags ?? const <String>[]) {
     if (tag.startsWith('en:')) {
-      IngredientData? ingredient = await DBHelper().getIngredientByTag(tag.replaceFirst('en:', ''));
+      IngredientData? ingredient =
+          await DBHelper().getIngredientByTag(tag.replaceFirst('en:', ''));
 
       if (ingredient != null) {
         ingredients.add({
-          'name': {
-            'en': ingredient.name['en'],
-            'de': ingredient.name['de'],
-            'fr': ingredient.name['fr'],
-            'es': ingredient.name['es'],
-            'ar': ingredient.name['ar'],
-          },
-          'description': {
-            'en': ingredient.description['en'],
-            'de': ingredient.description['de'],
-            'fr': ingredient.description['fr'],
-            'es': ingredient.description['es'],
-            'ar': ingredient.description['ar'],
-          },
+          'name': Map<String, dynamic>.from(ingredient.name),
+          'description': Map<String, dynamic>.from(ingredient.description),
           'status': ingredient.status,
         });
 
@@ -139,9 +128,9 @@ Future<Map<String, dynamic>> product(ProductRef ref, String barcode, String lang
 
   return {
     'status': productStatus,
-    'title': productName,
-    'image': result.product!.imageFrontSmallUrl,
-    'ingredients': ingredientsText,
+    'title': productName ?? '',
+    'image': product.imageFrontSmallUrl,
+    'ingredients': ingredientsText ?? '',
     'additives_list': additives,
     'ingredients_list': ingredients,
     'halal_label': halalLabel,

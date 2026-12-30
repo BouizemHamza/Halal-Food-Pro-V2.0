@@ -281,6 +281,7 @@ class ResultPage extends ConsumerWidget {
                                   title: (additive['e_number'] ?? '').toString(),
                                   description: (additive['description']
                                               ?[langCode] ??
+                                          additive['description']?['en'] ??
                                           '')
                                       .toString(),
                                   status: additive['status'] as int,
@@ -305,10 +306,13 @@ class ResultPage extends ConsumerWidget {
                                 final Map<String, dynamic> ingredient =
                                     Map<String, dynamic>.from(raw as Map);
                                 return _ExpandableStatusCard(
-                                  title: (ingredient['name']?[langCode] ?? '')
+                                  title: (ingredient['name']?[langCode] ??
+                                          ingredient['name']?['en'] ??
+                                          '')
                                       .toString(),
                                   description: (ingredient['description']
                                               ?[langCode] ??
+                                          ingredient['description']?['en'] ??
                                           '')
                                       .toString(),
                                   status: ingredient['status'] as int,

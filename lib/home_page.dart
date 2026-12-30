@@ -23,14 +23,6 @@ class HomePage extends ConsumerStatefulWidget {
 class _HomePageState extends ConsumerState<HomePage> {
   final TextEditingController _barcodeController = TextEditingController();
 
-  final List<Map<String, dynamic>> languages = const [
-    {'name': 'English', 'flag': '🇺🇸', 'code': 'en'},
-    {'name': 'Deutsch', 'flag': '🇩🇪', 'code': 'de'},
-    {'name': 'Français', 'flag': '🇫🇷', 'code': 'fr'},
-    {'name': 'Español', 'flag': '🇪🇸', 'code': 'es'},
-    {'name': 'العربية', 'flag': '🇸🇦', 'code': 'ar'},
-  ];
-
   @override
   void dispose() {
     _barcodeController.dispose();
@@ -70,7 +62,6 @@ class _HomePageState extends ConsumerState<HomePage> {
                       ),
                     ),
                     AppLanguageButton(
-                      languages: languages,
                       onSelected: (String languageCode) {
                         GetStorage().write('locale', languageCode);
                         ref

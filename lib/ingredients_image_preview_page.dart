@@ -92,7 +92,7 @@ class _IngredientsImagePreviewPageState
                         ),
                       ),
                       const SizedBox(height: 8),
-                      SelectBoxWidget(),
+                      const SelectBoxWidget(),
                       if (!widget.noIngredients) ...[
                         const SizedBox(height: 18),
                         Text(

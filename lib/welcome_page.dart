@@ -14,13 +14,6 @@ class WelcomePage extends ConsumerWidget {
   WelcomePage({super.key});
 
   final CarouselSliderController controller = CarouselSliderController();
-  final List<Map<String, dynamic>> languages = [
-    {'name': 'English', 'flag': '🇺🇸', 'code': 'en'},
-    {'name': 'Deutsch', 'flag': '🇩🇪', 'code': 'de'},
-    {'name': 'Français', 'flag': '🇫🇷', 'code': 'fr'},
-    {'name': 'Español', 'flag': '🇪🇸', 'code': 'es'},
-    {'name': 'العربية', 'flag': '🇸🇦', 'code': 'ar'},
-  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -62,7 +55,6 @@ class WelcomePage extends ConsumerWidget {
                       ),
                     ),
                     AppLanguageButton(
-                      languages: languages,
                       onSelected: (String languageCode) {
                         GetStorage().write('locale', languageCode);
                         ref
