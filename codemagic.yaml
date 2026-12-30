@@ -18,6 +18,27 @@ workflows:
           keychain initialize
       - name: Fetch or create iOS signing files
         script: |
+          python3 - <<'PY'
+          import datetime, json, subprocess
+          out = subprocess.check_output(
+              ["app-store-connect", "certificates", "list", "--type", "DISTRIBUTION", "--json"],
+              text=True,
+          )
+          certs = json.loads(out)
+          now = datetime.datetime.now(datetime.timezone.utc)
+          for cert in certs:
+              attrs = cert.get("attributes", {})
+              exp_str = attrs.get("expirationDate")
+              if not exp_str:
+                  continue
+              exp = datetime.datetime.fromisoformat(exp_str.replace("Z", "+00:00"))
+              days_left = (exp - now).total_seconds() / 86400.0
+              # Only clean up orphaned ephemeral certs created in the last 24h (~364-366 days left)
+              if 364.0 <= days_left <= 366.0:
+                  cid = cert["id"]
+                  print(f"Revoking orphaned ephemeral cert {cid} (expires {exp_str})")
+                  subprocess.run(["app-store-connect", "certificates", "delete", cid], check=False)
+          PY
           openssl genrsa -out /tmp/cert_key.pem 2048
           app-store-connect fetch-signing-files "$BUNDLE_ID" \
             --type IOS_APP_STORE \
