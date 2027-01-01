@@ -115,6 +115,18 @@ class AppLanguages {
       name: '한국어',
       offLanguage: OpenFoodFactsLanguage.KOREAN,
     ),
+    AppLanguage(
+      code: 'id',
+      countryCode: 'ID',
+      name: 'Bahasa Indonesia',
+      offLanguage: OpenFoodFactsLanguage.INDONESIAN,
+    ),
+    AppLanguage(
+      code: 'ms',
+      countryCode: 'MY',
+      name: 'Bahasa Melayu',
+      offLanguage: OpenFoodFactsLanguage.MALAY,
+    ),
   ];
 
   static final List<Locale> supportedLocales =
